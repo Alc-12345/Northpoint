@@ -4,6 +4,7 @@ import { GST_RATE } from "../../../backend/shared/invoices.js";
 import commercialLogo from "../assets/austin-legacy-corp.png?inline";
 import { documentCompanyFields, usesInvoiceCompany, withDocumentCompany } from "../../../backend/shared/documentCompany.js";
 import { phaseTotal } from "../utils/commercialDocument.js";
+import { downloadQuotationBundle } from "../utils/quotationBundlePdf.js";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { hrDocumentApi } from "../services/api";
@@ -103,7 +104,6 @@ export function DocumentManager({ type, intern, onBack }) {
     if (errors.length) { setError(errors.join(". ")); return; }
     setDownloadingBundle(true);
     try {
-      const { downloadQuotationBundle } = await import("../utils/quotationBundlePdf.js");
       await downloadQuotationBundle(forOutput(linkedQuotation), forOutput({ type, values, items: [], template }));
       setMessage("Combined PDF downloaded: quotation on page 1, Commercials from page 2.");
     } catch (err) { setError(err.message); }
