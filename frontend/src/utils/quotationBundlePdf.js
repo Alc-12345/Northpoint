@@ -127,8 +127,23 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   quotation.items.forEach(item => row([item.description, item.quantity, money(item.rate), money(Number(item.quantity) * Number(item.rate))], widths));
   y -= 12;
   const totals = quotationTotals(quotation.items, q.taxRate);
-  section("AMOUNT IN WORDS", amountInWords(Math.round(totals.total)));
-  paragraph(`Subtotal: ${money(totals.subtotal)}     GST (${q.taxRate}%): ${money(totals.tax)}     Total: ${money(totals.total)}`, 10, true);
+  const summaryTop = y;
+  const summaryGap = 18, summaryWidth = (WIDTH - summaryGap) / 2;
+  page.drawRectangle({ x: M, y: y - 18, width: summaryWidth, height: 18, color: rgb(.93, .94, .96) });
+  text("AMOUNT IN WORDS", M + 5, y - 3, 9, true);
+  y -= 25;
+  paragraph(amountInWords(Math.round(totals.total)), 9, false, summaryWidth - 10, M + 5);
+  const wordsBottom = y;
+  const totalsX = M + summaryWidth + summaryGap;
+  y = summaryTop;
+  [["Subtotal", totals.subtotal], [`GST (${q.taxRate}%)`, totals.tax], ["Total", totals.total]].forEach(([label, value], index) => {
+    if (index === 2) page.drawRectangle({ x: totalsX, y: y - 20, width: summaryWidth, height: 20, color: rgb(.93, .94, .96) });
+    const formatted = money(value);
+    text(label, totalsX + 5, y - 4, 9, index === 2);
+    text(formatted, totalsX + summaryWidth - 5 - measure(formatted, 9, index === 2), y - 4, 9, index === 2);
+    y -= 22;
+  });
+  y = Math.min(wordsBottom, y) - 8;
   const termsTop = y;
   const gap = 16, paymentWidth = WIDTH * .36, termsWidth = WIDTH - paymentWidth - gap;
   const columnHeading = (title, x, width) => {
