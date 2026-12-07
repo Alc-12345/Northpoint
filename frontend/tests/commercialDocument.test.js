@@ -50,10 +50,10 @@ test("older commercial drafts adopt current fields and closing note without losi
   assert.equal(normalizeCommercialDraft({ type: "quotation", values }).values, values);
 });
 
-test("commercial cover labels the client address and omits legacy taglines", () => {
-  const html = commercialHtml({ values: { ...values, recipientAddress: "Plot 1 & 2", companyTagline: "Legacy tagline" }, template: "{{companyTagline}}" }, "logo");
-  assert.ok(html.includes('<b>Client Address:</b><br><span class="address">Plot 1 &amp; 2</span>'));
-  assert.ok(!html.includes("Legacy tagline"));
+test("commercial report labels the client address and omits issuer contact details", () => {
+  const html = commercialHtml({ values: { ...values, recipientAddress: "Plot 1 & 2", companyTagline: "Legacy tagline", companyAddress: "Issuer address marker", companyGstin: "Issuer GST marker", companyEmail: "issuer@example.com", companyPhone: "Issuer phone marker" }, template: "{{companyTagline}}" }, "logo");
+  assert.ok(html.includes('<strong>Client Address:</strong><br><span class="address">Plot 1 &amp; 2</span>'));
+  for (const text of ["Legacy tagline", "Issuer address marker", "Issuer GST marker", "issuer@example.com", "Issuer phone marker"]) assert.ok(!html.includes(text));
   assert.ok(!documentTypes.commercials.fields.some(field => field.key === "companyTagline"));
 });
 

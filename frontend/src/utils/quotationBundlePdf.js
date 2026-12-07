@@ -94,8 +94,12 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   };
   nextPage();
   const q = formatDocumentValues(quotation.values);
+  const headerTop = y;
   await logo(quotation.company?.logo);
-  paragraph("QUOTATION", 21, true);
+  text("QUOTATION", W - M - measure("QUOTATION", 21, true), headerTop - 10, 21, true);
+  y = Math.min(y, headerTop - 40) - 6;
+  page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .5, color: rgb(.8, .82, .85) });
+  y -= 12;
   const top = y;
   const columns = [
     ["FROM", [["COMPANY NAME", q.companyName], ["COMPANY ADDRESS", q.companyAddress], ["GSTIN", q.companyGstin], ["EMAIL", q.companyEmail], ["PHONE", q.companyPhone]]],
@@ -103,12 +107,17 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
     ["QUOTATION DETAILS", [["QUOTATION NO.", q.documentNumber], ["ISSUED", q.issueDate], ["VALID UNTIL", q.validUntil]]],
   ];
   let lowest = top;
+  const columnGap = 12;
+  const columnWidths = [1.3, 1, 1].map(weight => (WIDTH - columnGap * 2) * weight / 3.3);
   columns.forEach(([title, fields], i) => {
-    y = top; const x = M + i * WIDTH / 3;
-    paragraph(title, 9, true, WIDTH / 3 - 12, x);
+    y = top; const x = M + columnWidths.slice(0, i).reduce((sum, width) => sum + width, 0) + i * columnGap;
+    const width = columnWidths[i];
+    page.drawRectangle({ x, y: y - 18, width, height: 18, color: rgb(.93, .94, .96) });
+    text(title, x + 5, y - 3, 9, true);
+    y -= 25;
     fields.filter(([, value]) => value).forEach(([label, value]) => {
-      paragraph(label, 8, true, WIDTH / 3 - 12, x);
-      paragraph(value, 9, false, WIDTH / 3 - 12, x);
+      paragraph(label, 8, true, width - 10, x + 5);
+      paragraph(value, 9, false, width - 10, x + 5);
     });
     lowest = Math.min(lowest, y);
   });
@@ -152,7 +161,6 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   const c = formatDocumentValues(commercial.values);
   await logo(commercial.company?.logo);
   paragraph("COMMERCIAL JUSTIFICATION REPORT", 18, true);
-  paragraph(`${c.companyName}\n${c.companyAddress}\n${[c.companyGstin && `GSTIN: ${c.companyGstin}`, c.companyEmail, c.companyPhone].filter(Boolean).join(" | ")}`);
   paragraph(`Prepared for ${c.recipientName}\n${c.documentNumber} | ${c.issueDate}\n${c.projectName}${c.projectPeriod ? ` | ${c.projectPeriod}` : ""}`, 10, true);
   if (c.recipientEmail) paragraph(`Client email: ${c.recipientEmail}`);
   if (c.recipientAddress) {
