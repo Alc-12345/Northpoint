@@ -17,8 +17,9 @@ const inputClass = "w-full rounded-lg border border-gray-300 bg-white p-2 text-g
 const buttonClass = "rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-50";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-export default function HrDocuments() {
-  const { type } = useParams();
+export default function HrDocuments({ type: routeType }) {
+  const { type: paramType } = useParams();
+  const type = routeType || paramType;
   if (type === "internship") return <Interns renderInternshipOffer={(intern, onBack) => <DocumentManager key={intern._id} type="internship" intern={intern} onBack={onBack} />} />;
   if (type === "offer-letter") return <OfferEmployees />;
   if (!Object.hasOwn(documentTypes, type)) return <p className="text-gray-700 dark:text-gray-200">Unknown HR document type.</p>;

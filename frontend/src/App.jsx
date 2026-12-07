@@ -98,6 +98,8 @@ function App() {
       <Route path="/projects/:id/progress" element={<MainLayout><AdminProjectProgress /></MainLayout>} />
       <Route path="/hr/salary-slip" element={<MainLayout><FinanceAccess><SalarySlip /></FinanceAccess></MainLayout>} />
       <Route path="/hr/locker" element={<MainLayout><Locker /></MainLayout>} />
+      <Route path="/hr/quotation" element={<MainLayout><HrDocuments type="quotation" /></MainLayout>} />
+      <Route path="/hr/commercials" element={<MainLayout><HrDocuments type="commercials" /></MainLayout>} />
       <Route path="/hr/:type" element={<MainLayout><HrDocuments /></MainLayout>} />
       {/* Dashboard */}
       <Route
