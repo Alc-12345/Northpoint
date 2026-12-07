@@ -1,3 +1,5 @@
+import offerLetterLogo from "../assets/austin-legacy-corp.png?inline";
+
 const escapeXml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]));
 const money = value => Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
@@ -190,6 +192,15 @@ export function formatOfferTables(container) {
     .offer-document section {
       padding: 9mm 14mm 8mm !important;
     }
+    .offer-document .offer-letter-brand {
+      margin: 0 0 12pt;
+    }
+    .offer-document .offer-letter-brand img {
+      display: block;
+      width: 250px;
+      max-height: 100px;
+      object-position: left center;
+    }
     .offer-document img {
       object-fit: contain;
     }
@@ -221,13 +232,26 @@ export function formatOfferTables(container) {
     }
   `;
   container.appendChild(style);
+  const firstPage = container.querySelector("section.offer-document");
+  if (firstPage) {
+    container.querySelector("img")?.remove();
+    const header = document.createElement("div");
+    header.className = "offer-letter-brand";
+    const logo = document.createElement("img");
+    logo.src = offerLetterLogo;
+    logo.alt = "Austin Legacy Corp";
+    header.appendChild(logo);
+    firstPage.prepend(header);
+  }
   for (const paragraph of container.querySelectorAll("p")) {
     const text = paragraph.textContent.trim();
     const numberedHeading = /^\d{1,2}\.\s/.test(text);
     const displayHeading = /^(Private and Confidential|Subject:|ANNEXURE I|Annexure I|REMUNERATION SCHEDULE|Notes and Conditions|DECLARATION|EMPLOYEE ACKNOWLEDGEMENT)$/.test(text);
-    if (numberedHeading || displayHeading) {
+    const companyAddress = text.startsWith("Billing Address:");
+    if (numberedHeading || displayHeading || companyAddress) {
       paragraph.style.marginBottom = "4pt";
       paragraph.style.textIndent = "0";
+      if (companyAddress) paragraph.style.marginLeft = "0";
       if (numberedHeading) {
         paragraph.style.textAlign = "left";
         paragraph.style.fontWeight = "bold";
