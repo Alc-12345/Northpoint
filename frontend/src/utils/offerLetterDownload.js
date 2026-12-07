@@ -193,13 +193,14 @@ export function formatOfferTables(container) {
       padding: 9mm 14mm 8mm !important;
     }
     .offer-document .offer-letter-brand {
-      margin: 0 0 12pt;
+      width: 250px;
+      margin: 0 0 12pt auto;
     }
     .offer-document .offer-letter-brand img {
       display: block;
-      width: 250px;
+      width: 100%;
       max-height: 100px;
-      object-position: left center;
+      object-position: right center;
     }
     .offer-document img {
       object-fit: contain;
