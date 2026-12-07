@@ -177,6 +177,26 @@ export async function offerLetterPdf(documentBytes) {
 export function formatOfferTables(container) {
   const style = document.createElement("style");
   style.textContent = `
+    .offer-document {
+      color: #000;
+    }
+    .offer-document p {
+      margin: 0 0 6pt !important;
+      line-height: 1.35 !important;
+      text-align: justify;
+      orphans: 3;
+      widows: 3;
+    }
+    .offer-document section {
+      padding: 9mm 14mm 8mm !important;
+    }
+    .offer-document img {
+      object-fit: contain;
+    }
+    .offer-document table {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
     .offer-document table.offer-remuneration {
       width: 100% !important; table-layout: fixed !important;
       border-collapse: collapse !important; margin: 12pt 0 18pt !important;
@@ -201,6 +221,21 @@ export function formatOfferTables(container) {
     }
   `;
   container.appendChild(style);
+  for (const paragraph of container.querySelectorAll("p")) {
+    const text = paragraph.textContent.trim();
+    const numberedHeading = /^\d{1,2}\.\s/.test(text);
+    const displayHeading = /^(Private and Confidential|Subject:|ANNEXURE I|Annexure I|REMUNERATION SCHEDULE|Notes and Conditions|DECLARATION|EMPLOYEE ACKNOWLEDGEMENT)$/.test(text);
+    if (numberedHeading || displayHeading) {
+      paragraph.style.marginBottom = "4pt";
+      paragraph.style.textIndent = "0";
+      if (numberedHeading) {
+        paragraph.style.textAlign = "left";
+        paragraph.style.fontWeight = "bold";
+      }
+    } else if (text && text.length > 100 && !paragraph.closest("table")) {
+      paragraph.style.textIndent = "18pt";
+    }
+  }
   for (const table of container.querySelectorAll("table")) {
     if (table.rows[0]?.textContent.includes("Particulars") && table.textContent.includes("Fixed Consolidated Remuneration")) {
       table.classList.add("offer-remuneration");
