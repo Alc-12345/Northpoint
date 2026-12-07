@@ -95,15 +95,18 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   paragraph("QUOTATION", 21, true);
   const top = y;
   const columns = [
-    ["FROM", [q.companyName, q.companyAddress, q.companyGstin && `GSTIN: ${q.companyGstin}`, q.companyEmail, q.companyPhone].filter(Boolean).join("\n")],
-    ["BILL TO", [q.recipientName, q.recipientAddress, q.recipientEmail].filter(Boolean).join("\n")],
-    ["QUOTATION DETAILS", `${q.documentNumber}\nIssued: ${q.issueDate}\nValid until: ${q.validUntil}`],
+    ["FROM", [["COMPANY NAME", q.companyName], ["COMPANY ADDRESS", q.companyAddress], ["GSTIN", q.companyGstin], ["EMAIL", q.companyEmail], ["PHONE", q.companyPhone]]],
+    ["BILL TO", [["CLIENT NAME", q.recipientName], ["CLIENT ADDRESS", q.recipientAddress], ["CLIENT EMAIL", q.recipientEmail]]],
+    ["QUOTATION DETAILS", [["QUOTATION NO.", q.documentNumber], ["ISSUED", q.issueDate], ["VALID UNTIL", q.validUntil]]],
   ];
   let lowest = top;
-  columns.forEach(([title, body], i) => {
+  columns.forEach(([title, fields], i) => {
     y = top; const x = M + i * WIDTH / 3;
     paragraph(title, 9, true, WIDTH / 3 - 12, x);
-    paragraph(body, 9, false, WIDTH / 3 - 12, x);
+    fields.filter(([, value]) => value).forEach(([label, value]) => {
+      paragraph(label, 8, true, WIDTH / 3 - 12, x);
+      paragraph(value, 9, false, WIDTH / 3 - 12, x);
+    });
     lowest = Math.min(lowest, y);
   });
   y = lowest - 10;
@@ -148,6 +151,7 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   paragraph("COMMERCIAL JUSTIFICATION REPORT", 18, true);
   paragraph(`${c.companyName}\n${c.companyAddress}\n${[c.companyGstin && `GSTIN: ${c.companyGstin}`, c.companyEmail, c.companyPhone].filter(Boolean).join(" | ")}`);
   paragraph(`Prepared for ${c.recipientName}\n${c.documentNumber} | ${c.issueDate}\n${c.projectName}${c.projectPeriod ? ` | ${c.projectPeriod}` : ""}`, 10, true);
+  if (c.recipientEmail) paragraph(`Client email: ${c.recipientEmail}`);
   if (c.recipientAddress) {
     paragraph("Client Address:", 10, true);
     paragraph(c.recipientAddress);
