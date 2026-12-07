@@ -74,6 +74,9 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
     const lines = cells.map((cell, i) => wrap(cell, widths[i] - 12, size, bold));
     let offset = 0;
     const count = Math.max(...lines.map(cell => cell.length));
+    const fullHeight = count * size * 1.4 + 12;
+    // Keep a row together whenever it fits on a fresh page. Oversized rows still flow.
+    if (!quoteMode && fullHeight <= H - 2 * M) ensure(fullHeight);
     while (offset < count) {
       ensure(size * 1.4 + 12);
       const available = quoteMode ? count : Math.max(1, Math.floor((y - M - 12) / (size * 1.4)));
@@ -175,14 +178,18 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
     y -= 15;
     paragraph("AMC charges are payable on a monthly/quarterly basis, as selected in the agreement. All AMC charges are exclusive of GST, which will be charged additionally at the applicable rate of 18%.");
   }
-  section("Closing Note", fillTemplate(commercial.template || documentTypes.commercials.template, c));
   const signatureWidth = WIDTH * .34;
   const signatures = [[c.recipientName, c.clientSignatory, c.clientSignatoryTitle], [commercialIssuer.name, commercialIssuer.signatory, commercialIssuer.title]];
-  const signatureHeight = Math.max(...signatures.map(([name, person, title]) => wrap(`For ${name}`, signatureWidth, 10, true).length * 14.5 + wrap(person || "", signatureWidth, 10, true).length * 14.5 + wrap(title || "", signatureWidth, 10).length * 14.5)) + 150;
+  const signatureHeight = Math.max(...signatures.map(([name, person, title]) => wrap(`For ${name}`, signatureWidth, 10, true).length * 14.5 + (person ? wrap(person, signatureWidth, 10, true).length * 14.5 + 5 : 0) + (title ? wrap(title, signatureWidth, 10).length * 14.5 + 5 : 0))) + 95;
+  const closing = fillTemplate(commercial.template || documentTypes.commercials.template, c);
+  const closingHeight = 25 + wrap(closing, WIDTH - 10, 9).length * 9 * 1.45 + 10;
+  // Keep the closing note and signatures together if the whole block fits on a page.
+  if (closingHeight + signatureHeight <= H - 2 * M) ensure(closingHeight + signatureHeight);
+  section("Closing Note", closing);
   ensure(signatureHeight);
-  y -= 20;
+  y -= 8;
   paragraph("ACCEPTANCE & SIGNATURE", 12, true);
-  y -= 85;
+  y -= 30;
   const signatureTop = y;
   signatures.forEach(([name, person, title], index) => {
     const x = index ? W - M - signatureWidth : M;
