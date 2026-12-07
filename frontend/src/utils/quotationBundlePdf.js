@@ -237,3 +237,4 @@ export async function downloadQuotationBundle(quotation, commercial) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+ 
