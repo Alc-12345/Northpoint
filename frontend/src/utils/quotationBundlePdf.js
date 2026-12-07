@@ -163,7 +163,6 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   columnHeading("TERMS & CONDITIONS", termsX, termsWidth);
   paragraph(String(q.invoiceTerms || "").replace(/\n\s*\n/g, "\n").trim(), 8, false, termsWidth - 10, termsX + 5);
   y = Math.min(paymentBottom, y) - 12;
-  paragraph(`Authorized signatory: ${q.signatory}\nFor ${q.companyName}`, 9, true);
   const quotePage = page;
   const used = quotePage.getHeight() - M - y;
   const scale = Math.min(1, (H - 2 * M) / used);
