@@ -252,7 +252,10 @@ export function formatOfferTables(container) {
     if (numberedHeading || displayHeading || companyAddress) {
       paragraph.style.marginBottom = "4pt";
       paragraph.style.textIndent = "0";
-      if (companyAddress) paragraph.style.marginLeft = "0";
+      if (companyAddress) {
+        paragraph.style.marginLeft = "0";
+        paragraph.style.textAlign = "left";
+      }
       if (numberedHeading) {
         paragraph.style.textAlign = "left";
         paragraph.style.fontWeight = "bold";
