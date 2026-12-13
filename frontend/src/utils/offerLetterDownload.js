@@ -186,8 +186,14 @@ export function formatOfferTables(container) {
       margin: 0 0 6pt !important;
       line-height: 1.35 !important;
       text-align: justify;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
       orphans: 3;
       widows: 3;
+    }
+    .offer-document p span {
+      word-break: normal !important;
+      overflow-wrap: normal !important;
     }
     .offer-document section {
       padding: 9mm 14mm 8mm !important;
