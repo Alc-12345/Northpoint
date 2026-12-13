@@ -181,21 +181,25 @@ export function formatOfferTables(container) {
   style.textContent = `
     .offer-document {
       color: #000;
+      hyphens: none !important;
     }
     .offer-document p {
       margin: 0 0 6pt !important;
       line-height: 1.35 !important;
-      text-align: justify;
+      text-align: left !important;
       word-break: normal !important;
       overflow-wrap: normal !important;
+      hyphens: none !important;
       orphans: 3;
       widows: 3;
     }
     .offer-document p span {
+      white-space: normal !important;
       word-break: normal !important;
       overflow-wrap: normal !important;
+      hyphens: none !important;
     }
-    .offer-document section {
+    section.offer-document {
       padding: 9mm 14mm 8mm !important;
     }
     .offer-document .offer-letter-brand {
