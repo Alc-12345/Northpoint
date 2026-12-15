@@ -84,8 +84,11 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
       const height = take * size * 1.4 + 12;
       let x = M;
       cells.forEach((_, i) => {
-        page.drawRectangle({ x, y: y - height, width: widths[i], height, borderWidth: .5, borderColor: rgb(.4, .4, .4) });
-        lines[i].slice(offset, offset + take).forEach((line, index) => text(line, x + 6, y - 5 - index * size * 1.4, size, bold));
+        if (quoteMode) {
+          if (bold) page.drawRectangle({ x, y: y - height, width: widths[i], height, color: rgb(.92, .93, .96) });
+          page.drawLine({ start: { x, y: y - height }, end: { x: x + widths[i], y: y - height }, thickness: .5, color: rgb(.78, .81, .86) });
+        } else page.drawRectangle({ x, y: y - height, width: widths[i], height, borderWidth: .5, borderColor: rgb(.4, .4, .4) });
+        lines[i].slice(offset, offset + take).forEach((line, index) => text(line, quoteMode && i > 0 ? x + widths[i] - 6 - measure(line, size, bold) : x + 6, y - 5 - index * size * 1.4, size, bold));
         x += widths[i];
       });
       y -= height; offset += take;
@@ -123,8 +126,8 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   });
   y = lowest - 10;
   const widths = [WIDTH * .52, WIDTH * .1, WIDTH * .18, WIDTH * .2];
-  row(["Description", "Qty", "Rate", "Amount"], widths, true);
-  quotation.items.forEach(item => row([item.description, item.quantity, money(item.rate), money(Number(item.quantity) * Number(item.rate))], widths));
+  row(["DESCRIPTION", "QTY", "RATE (INR)", "AMOUNT (INR)"], widths, true, 8);
+  quotation.items.forEach(item => row([item.description, item.quantity, Number(item.rate).toLocaleString("en-IN"), (Number(item.quantity) * Number(item.rate)).toLocaleString("en-IN")], widths));
   y -= 12;
   const totals = quotationTotals(quotation.items, q.taxRate);
   const summaryTop = y;
@@ -138,7 +141,7 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   y = summaryTop;
   [["Subtotal", totals.subtotal], [`GST (${q.taxRate}%)`, totals.tax], ["Total", totals.total]].forEach(([label, value], index) => {
     if (index === 2) page.drawRectangle({ x: totalsX, y: y - 20, width: summaryWidth, height: 20, color: rgb(.93, .94, .96) });
-    const formatted = money(value);
+    const formatted = `INR ${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
     text(label, totalsX + 5, y - 4, 9, index === 2);
     text(formatted, totalsX + summaryWidth - 5 - measure(formatted, 9, index === 2), y - 4, 9, index === 2);
     y -= 22;
@@ -162,7 +165,20 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   const termsX = M + paymentWidth + gap;
   columnHeading("TERMS & CONDITIONS", termsX, termsWidth);
   paragraph(String(q.invoiceTerms || "").replace(/\n\s*\n/g, "\n").trim(), 8, false, termsWidth - 10, termsX + 5);
-  y = Math.min(paymentBottom, y) - 12;
+  y = Math.min(paymentBottom, y) - 24;
+  page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .5, color: rgb(.78, .81, .86) });
+  y -= 12;
+  const signatureLine = (value, size, bold = false) => {
+    for (const line of wrap(value || "", WIDTH, size, bold)) {
+      text(line, W - M - measure(line, size, bold), y, size, bold);
+      y -= size * 1.45;
+    }
+  };
+  signatureLine("AUTHORIZED SIGNATORY", 7, true);
+  signatureLine(q.signatory, 9);
+  y -= 8;
+  signatureLine(`For ${q.companyName}`, 9);
+  y -= 5;
   const quotePage = page;
   const used = quotePage.getHeight() - M - y;
   const scale = Math.min(1, (H - 2 * M) / used);
