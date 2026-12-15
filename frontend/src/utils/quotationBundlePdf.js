@@ -10,7 +10,7 @@ const money = value => `₹${Number(value || 0).toLocaleString("en-IN", { maximu
 const W = 595.28, H = 841.89, M = 28, WIDTH = W - M * 2;
 
 export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
-  commercial = normalizeCommercialDraft(commercial);
+  if (commercial) commercial = normalizeCommercialDraft(commercial);
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const fonts = await Promise.all(["latin-400", "latin-ext-400", "latin-700", "latin-ext-700"].map(async (name, i) => {
@@ -171,6 +171,11 @@ export async function quotationBundlePdf(quotation, commercial, suppliedFonts) {
   pdf.removePage(0);
   page = pdf.addPage([W, H]);
   page.drawPage(embedded, { x: M, y: H - M - used * scale, width: WIDTH * scale, height: used * scale });
+  if (!commercial) {
+    page.drawText(`${q.documentNumber} | 1 / 1`, { x: M, y: 12, size: 7, font: fonts[0].font });
+    pdf.setTitle(`Quotation ${q.documentNumber}`);
+    return new Blob([await pdf.save()], { type: "application/pdf" });
+  }
   quoteMode = false; nextPage();
   const c = formatDocumentValues(commercial.values);
   await logo(commercial.company?.logo);
@@ -238,3 +243,12 @@ export async function downloadQuotationBundle(quotation, commercial) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
  
+export async function downloadQuotationPdf(quotation) {
+  const blob = await quotationBundlePdf(quotation);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${quotation.values.documentNumber.replace(/[^a-zA-Z0-9_-]/g, "_")}-quotation.pdf`;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

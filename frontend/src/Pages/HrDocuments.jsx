@@ -4,7 +4,7 @@ import { GST_RATE } from "../../../backend/shared/invoices.js";
 import commercialLogo from "../assets/austin-legacy-corp.png?inline";
 import { documentCompanyFields, usesInvoiceCompany, withDocumentCompany } from "../../../backend/shared/documentCompany.js";
 import { phaseTotal } from "../utils/commercialDocument.js";
-import { downloadQuotationBundle } from "../utils/quotationBundlePdf.js";
+import { downloadQuotationBundle, downloadQuotationPdf } from "../utils/quotationBundlePdf.js";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { hrDocumentApi } from "../services/api";
@@ -109,6 +109,13 @@ export function DocumentManager({ type, intern, onBack }) {
     } catch (err) { setError(err.message); }
     finally { setDownloadingBundle(false); }
   };
+  const download = async record => {
+    setError("");
+    try {
+      if (type === "quotation") await downloadQuotationPdf(forOutput(record));
+      else downloadDocument(forOutput(record));
+    } catch (err) { setError(err.message); }
+  };
   const print = record => { try { printDocument(forOutput(record)); } catch (err) { setError(err.message); } };
   const totals = quotationTotals(items, values.taxRate);
   const fieldGroups = type === "quotation" ? [
@@ -158,8 +165,8 @@ export function DocumentManager({ type, intern, onBack }) {
     </form>
     <section><h2 className="mb-4 text-xl font-semibold">Saved {config.title}s</h2><input aria-label="Search saved documents" placeholder="Search by recipient or document number" value={search} onChange={event => setSearch(event.target.value)} className={`${inputClass} mb-4`} />
       {loadError && <p role="alert" className="mb-4 text-red-500">Saved list could not load: {loadError}. Reload this page to retry.</p>}
-      <p className="mb-4 text-sm text-gray-500">Download saves a formatted HTML document. PDF / Print opens the same layout; choose “Save as PDF” in the print dialog.</p>
-      {loading ? <p>Loading saved documents...</p> : !filtered.length ? <p>{search ? "No matching documents." : "No saved documents yet."}</p> : <div className="space-y-3">{filtered.map(record => <div key={record._id} className="flex flex-col justify-between gap-4 rounded-xl border bg-white p-5 md:flex-row md:items-center dark:border-[#243244] dark:bg-[#111C2D]"><div><h3 className="font-semibold">{record.values.documentNumber} · {record.values.recipientName}</h3><p className="text-sm text-gray-500">Issued {formatDocumentDate(record.values.issueDate)} · Saved {new Date(record.updatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p></div><div className="flex flex-wrap gap-2"><button disabled={saving} onClick={() => edit(record)} className="rounded border px-3 py-2">Edit</button><button disabled={!companyReady} onClick={() => downloadDocument(forOutput(record))} className={buttonClass}>Download</button><button disabled={!companyReady} onClick={() => print(record)} className="rounded border px-3 py-2">PDF / Print</button></div></div>)}</div>}
+      <p className="mb-4 text-sm text-gray-500">{type === "quotation" ? "Download saves the quotation as a PDF." : "Download saves a formatted HTML document. PDF / Print opens the same layout; choose ‘Save as PDF’ in the print dialog."}</p>
+      {loading ? <p>Loading saved documents...</p> : !filtered.length ? <p>{search ? "No matching documents." : "No saved documents yet."}</p> : <div className="space-y-3">{filtered.map(record => <div key={record._id} className="flex flex-col justify-between gap-4 rounded-xl border bg-white p-5 md:flex-row md:items-center dark:border-[#243244] dark:bg-[#111C2D]"><div><h3 className="font-semibold">{record.values.documentNumber} · {record.values.recipientName}</h3><p className="text-sm text-gray-500">Issued {formatDocumentDate(record.values.issueDate)} · Saved {new Date(record.updatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p></div><div className="flex flex-wrap gap-2"><button disabled={saving} onClick={() => edit(record)} className="rounded border px-3 py-2">Edit</button><button disabled={!companyReady} onClick={() => download(record)} className={buttonClass}>Download</button><button disabled={!companyReady} onClick={() => print(record)} className="rounded border px-3 py-2">PDF / Print</button></div></div>)}</div>}
     </section>
   </div>;
 }
