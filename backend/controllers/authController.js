@@ -5,6 +5,7 @@ import { checkIn } from "../services/monitoring.js";
 import User from "../models/User.js";
 
 const allowedRoles = ["superadmin", "admin", "trainer", "student", "hr", "employee", "client"];
+const panelCreatableRoles = ["admin", "employee", "client", "trainer", "student"];
 const getJwtSecret = () => process.env.JWT_SECRET || "dev_jwt_secret_change_me";
 
 const signToken = (user) =>
@@ -97,4 +98,85 @@ export const login = async (req, res) => {
     }
   }
   res.json(authResponse(user));
+};
+
+export const listUsers = async (req, res) => {
+  const users = await User.find()
+    .select("name username email role createdAt")
+    .sort({ createdAt: -1 });
+  res.json(users);
+};
+
+export const createUser = async (req, res) => {
+  const { name, userId, username, email, password, role } = req.body;
+  const normalizedRole = role?.trim().toLowerCase();
+  const normalizedUsername = (userId || username || "").trim().toLowerCase();
+
+  if (!normalizedUsername || normalizedUsername.length < 3) {
+    res.status(400);
+    throw new Error("User ID must be at least 3 characters");
+  }
+
+  if (/\s/.test(normalizedUsername)) {
+    res.status(400);
+    throw new Error("User ID cannot contain spaces");
+  }
+
+  if (!panelCreatableRoles.includes(normalizedRole)) {
+    res.status(400);
+    throw new Error("Role must be admin, employee, client, trainer, or student");
+  }
+
+  if (typeof password !== "string" || password.length < 6) {
+    res.status(400);
+    throw new Error("Password must be at least 6 characters");
+  }
+
+  const normalizedEmail = (email || "").trim().toLowerCase() || `${normalizedUsername}@alc.local`;
+  const existing = await User.exists({
+    $or: [{ username: normalizedUsername }, { email: normalizedEmail }],
+  });
+
+  if (existing) {
+    res.status(409);
+    throw new Error("User ID or Email already exists");
+  }
+
+  const user = new User({
+    name: (name || "").trim() || normalizedUsername,
+    username: normalizedUsername,
+    email: normalizedEmail,
+    role: normalizedRole,
+    createdBy: req.user._id,
+  });
+  user.setPassword(password);
+  await user.save();
+
+  res.status(201).json({
+    _id: user._id,
+    name: user.name,
+    username: user.username,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+  });
+};
+
+export const deleteUser = async (req, res) => {
+  const user = await User.findById(req.params.id);
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+  if (String(user._id) === String(req.user._id)) {
+    res.status(400);
+    throw new Error("You cannot delete your own account");
+  }
+  if (user.role === "superadmin") {
+    res.status(403);
+    throw new Error("Superadmin accounts cannot be deleted");
+  }
+
+  await user.deleteOne();
+  res.json({ message: "User deleted" });
 };

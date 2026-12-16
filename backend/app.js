@@ -31,10 +31,20 @@ dotenv.config({ path: new URL("./.env", import.meta.url) });
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-const clientUrls = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
-  .map((url) => url.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
+const defaultDevOrigins =
+  process.env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5173", "http://127.0.0.1:5174"];
+
+const clientUrls = Array.from(
+  new Set([
+    ...(process.env.CLIENT_URL || "http://localhost:5173")
+      .split(",")
+      .map((url) => url.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
+    ...defaultDevOrigins,
+  ])
+);
 
 app.use(
   cors({

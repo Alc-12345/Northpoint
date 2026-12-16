@@ -22,15 +22,20 @@ router.post('/attendance/check-in',handle(async(req,res)=>{
   res.json(work);
 }));
 export const logoutHandler = handle(async(req,res)=>{
+  const isLogout = req.path.includes('logout');
   if(req.user.role!=='employee') {
-    if(req.path.includes('logout')) await User.updateOne({_id:req.user._id},{$inc:{tokenVersion:1}});
+    if(isLogout) await User.updateOne({_id:req.user._id},{$inc:{tokenVersion:1}});
     return res.json({success:true});
   }
-  const employee = await employeeFor(req.user);
-  const work = await finalize(employee,req.body.sessionId,req.path.includes('logout')?'logout':'checkout');
-  sessionUpdated(req.user._id,{status:'stopped'});
-  if(req.path.includes('logout')) await User.updateOne({_id:req.user._id},{$inc:{tokenVersion:1}});
-  await deliverNotifications().catch(e=>console.error('Outbox delivery deferred:',e.message));
+  const employee = isLogout
+    ? await Employee.findOne({ user: req.user._id, status: { $ne: 'Resigned' } })
+    : await employeeFor(req.user);
+  const work = employee
+    ? await finalize(employee,req.body.sessionId,isLogout?'logout':'checkout')
+    : null;
+  if (employee) sessionUpdated(req.user._id,{status:'stopped'});
+  if(isLogout) await User.updateOne({_id:req.user._id},{$inc:{tokenVersion:1}});
+  if (work) await deliverNotifications().catch(e=>console.error('Outbox delivery deferred:',e.message));
   res.json(work || {success:true});
 });
 router.post('/attendance/check-out',logoutHandler);
