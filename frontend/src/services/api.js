@@ -55,6 +55,12 @@ export const authApi = {
     ),
 };
 
+export const userApi = {
+  getAll: () => unwrap(api.get("/auth/users")),
+  create: (data) => unwrap(api.post("/auth/users", data)),
+  remove: (id) => unwrap(api.delete(`/auth/users/${id}`)),
+};
+
 export const employeeApi = {
   getAll: () => unwrap(api.get("/employees")),
   getById: (id) => unwrap(api.get(`/employees/${id}`)),

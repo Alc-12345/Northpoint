@@ -15,28 +15,28 @@ export default function Dashboard() {
   return (
     <div className=" admin-dashboard min-h-screen bg-gray-100 text-gray-900 dark:bg-[#0b1220] dark:text-white ">
     
-      <div className="w-full px-6 py-8 bg-gray-100 dark:bg-[#0b1220]">
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-9">
+      <div className="w-full px-3 sm:px-6 py-6 sm:py-8 bg-gray-100 dark:bg-[#0b1220]">
+        <div className="grid grid-cols-12 gap-4 sm:gap-6">
+          <div className="col-span-12 xl:col-span-9">
             <StatCard />
           </div>
 
-          <div className="col-span-3 row-span-2">
+          <div className="col-span-12 xl:col-span-3 xl:row-span-2">
             <TotalEarning />
           </div>
 
-          <div className="col-span-6">
+          <div className="col-span-12 lg:col-span-7 xl:col-span-6">
             <ProjectOverview />
           </div>
 
-          <div className="col-span-3">
+          <div className="col-span-12 lg:col-span-5 xl:col-span-3">
             <MyTodo />
           </div>
 
           <div className="col-span-12">
             <ActiveProjects />
           </div>
-          <div className="col-span-4">
+          <div className="col-span-12 lg:col-span-4">
             <ProjectStatus />
           </div>
 
@@ -44,24 +44,17 @@ export default function Dashboard() {
             <BestSellingProducts />
           </div> */}
 
-            <div className="col-span-8">
+          <div className="col-span-12 lg:col-span-8">
             <Employees />
           </div>
 
-       
-
-         
-
-          <div className="col-span-4">
+          <div className="col-span-12 md:col-span-6 lg:col-span-4">
             <UpcomingSchedules />
           </div>
 
-          
-          <div className="col-span-4">
+          <div className="col-span-12 md:col-span-6 lg:col-span-4">
             <Chat />
           </div>
-
-        
         </div>
       </div>
     </div>

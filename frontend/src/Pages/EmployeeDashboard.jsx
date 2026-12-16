@@ -8,7 +8,10 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 
+import { getAuthUser } from "../utils/auth";
+
 const EmployeeDashboard = () => {
+  const authUser = getAuthUser();
   const projects = [
     { id: 1, name: "ERP System", status: "In Progress", progress: 70 },
     { id: 2, name: "Company Website", status: "Completed", progress: 100 },
@@ -83,24 +86,23 @@ const EmployeeDashboard = () => {
 
         {/* ===== PROFILE ===== */}
 
-        <div className="col-span-12 lg:col-span-4 bg-white dark:bg-[#0b1220] border border-[#243244] p-6 rounded-xl shadow text-center">
+        <div className="col-span-12 lg:col-span-4 bg-white dark:bg-[#0b1220] border border-gray-200 dark:border-[#243244] p-6 rounded-xl shadow text-center">
 
           <div className="w-20 h-20 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
             <FiUser />
           </div>
 
           <h2 className="text-lg font-bold text-gray-800 dark:text-white">
-            John Doe
+            {authUser?.name || authUser?.username || "Employee"}
           </h2>
 
-          <p className="text-gray-500 text-sm">
-            Frontend Developer
+          <p className="text-gray-500 dark:text-gray-400 text-sm capitalize">
+            {authUser?.role || "Employee"}
           </p>
 
           <div className="mt-4 text-sm text-gray-600 dark:text-gray-300 space-y-1">
-            <p>Email: john@company.com</p>
-            <p>Experience: 3 Years</p>
-            <p>Tech: React, Node, MongoDB</p>
+            {authUser?.email && <p>Email: {authUser.email}</p>}
+            {authUser?.username && <p>User ID: {authUser.username}</p>}
           </div>
 
           <button className="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
@@ -111,7 +113,7 @@ const EmployeeDashboard = () => {
 
         {/* ===== PROJECTS ===== */}
 
-        <div className="col-span-12 lg:col-span-8 bg-white  dark:bg-[#0b1220] border border-[#243244] p-6 rounded-xl shadow">
+        <div className="col-span-12 lg:col-span-8 bg-white dark:bg-[#0b1220] border border-gray-200 dark:border-[#243244] p-6 rounded-xl shadow">
 
           <div className="flex justify-between mb-4">
             <h2 className="font-semibold text-gray-800 dark:text-white">
@@ -136,7 +138,7 @@ const EmployeeDashboard = () => {
                   </span>
                 </div>
 
-                <div className="w-full bg-gray-200  dark:bg-[#0b1220] border border-[#243244] h-2 rounded">
+                <div className="w-full bg-gray-200 dark:bg-[#1e293b] border border-gray-200 dark:border-[#243244] h-2 rounded">
                   <div
                     className="bg-blue-600 h-2 rounded"
                     style={{ width: `${project.progress}%` }}
@@ -155,7 +157,7 @@ const EmployeeDashboard = () => {
 
         {/* ===== TASKS ===== */}
 
-        <div className="col-span-12 lg:col-span-6 bg-white  dark:bg-[#0b1220] border border-[#243244] p-6 rounded-xl shadow">
+        <div className="col-span-12 lg:col-span-6 bg-white dark:bg-[#0b1220] border border-gray-200 dark:border-[#243244] p-6 rounded-xl shadow">
 
           <div className="flex justify-between mb-4">
             <h2 className="font-semibold text-gray-800 dark:text-white">
@@ -198,7 +200,7 @@ const EmployeeDashboard = () => {
 
         {/* ===== ACTIVITY ===== */}
 
-        <div className="col-span-12 lg:col-span-6 bg-white  dark:bg-[#0b1220] border border-[#243244] p-6 rounded-xl shadow">
+        <div className="col-span-12 lg:col-span-6 bg-white dark:bg-[#0b1220] border border-gray-200 dark:border-[#243244] p-6 rounded-xl shadow">
 
           <div className="flex items-center gap-2 mb-4">
             <FiActivity className="text-blue-600" />

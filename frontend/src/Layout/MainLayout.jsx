@@ -1,10 +1,12 @@
-import { Navigate } from "react-router-dom";
 import Sidebar from "../Components/Sidebar";
-import { isPanelPreview } from "../utils/auth";
+import RequireAuth from "../Components/RequireAuth";
 
 const MainLayout = ({ children }) => {
-  if (!localStorage.getItem("authToken") && !isPanelPreview()) return <Navigate to="/login" replace />;
-  return <Sidebar>{children}</Sidebar>;
+  return (
+    <RequireAuth allowedRoles={["admin", "superadmin", "hr"]}>
+      <Sidebar>{children}</Sidebar>
+    </RequireAuth>
+  );
 };
 
 export default MainLayout;

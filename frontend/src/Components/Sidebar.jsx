@@ -19,18 +19,20 @@ import {
   FiCalendar,
   FiLogOut,
   FiBookOpen,
+  FiUserPlus,
 } from "react-icons/fi";
 import logo from "../assets/Logo.png"; // Adjust the path to your logo image
 import "../navigation.css";
-import { logout } from "../utils/auth";
+import { getAuthUser, logout } from "../utils/auth";
 import { canUseFinance } from "../utils/financeAccess";
 
 const Sidebar = ({ children }) => {
 const { pathname } = useLocation();
+const authUser = getAuthUser();
 const financeAllowed = canUseFinance();
 const routeMenu = pathname.startsWith("/employees") || pathname === "/payroll" ? "employees" : pathname.startsWith("/projects") || ["/add-project", "/assign-project", "/add-teams"].includes(pathname) ? "projects" : pathname.startsWith("/hr/") ? "hr" : null;
 const [activeMenu, setActiveMenu] = useState(routeMenu);
-  const [collapsed, setCollapsed] = useState(() => window.innerWidth <= 700);
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth <= 768);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
@@ -65,6 +67,13 @@ const [activeMenu, setActiveMenu] = useState(routeMenu);
 
   return (
     <div className={`nav-shell flex ${collapsed ? "nav-collapsed" : "nav-expanded"}`}>
+      {!collapsed && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setCollapsed(true)}
+          aria-hidden="true"
+        />
+      )}
       {/* ================= LEFT SIDEBAR ================= */}
       <div className="nav-rail w-64 h-screen fixed left-0 top-0 bg-white dark:bg-[#0b1220] text-gray-700 dark:text-slate-300 border-r dark:border-[#18a8e6]/50 flex flex-col transition-colors duration-300">
         {/* Logo */}
@@ -94,6 +103,21 @@ const [activeMenu, setActiveMenu] = useState(routeMenu);
           >
             <FiHome /> Dashboard
           </NavLink>
+
+          {financeAllowed && (
+            <NavLink
+              to="/users/add"
+              className={({ isActive }) =>
+                `${linkClass} ${
+                  isActive
+                    ? activeClass
+                    : "hover:bg-gray-100 dark:hover:bg-gray-800"
+                }`
+              }
+            >
+              <FiUserPlus /> Add User
+            </NavLink>
+          )}
 
           {[
             { key: "employees", label: "Employees", icon: <FiUsers />, links: [["Attendance", "/employees/attendance"], ["Add Employee", "/employees/add"], ["Salary", "/payroll"]] },
@@ -214,9 +238,8 @@ const [activeMenu, setActiveMenu] = useState(routeMenu);
           <div className="nav-actions flex items-center gap-6">
             {/* Theme Toggle */}
             <div className="nav-theme-toggle flex items-center justify-between gap-2">
-              <span className="flex items-center gap-5 text-gray-700 dark:text-white">
+              <span className="flex items-center gap-2 text-gray-700 dark:text-white">
                 {theme === "dark" ? <FiMoon /> : <FiSun />}
-                {/* {theme === "dark" ? "Dark" : "Light"} */}
               </span>
 
               <button
@@ -256,7 +279,7 @@ const [activeMenu, setActiveMenu] = useState(routeMenu);
                 className="w-8 h-8 rounded-full"
               />
               <span className="text-sm font-medium text-gray-700 dark:text-white">
-                Thomas Fleming
+                {authUser?.name || authUser?.username || "Admin"}
               </span>
             </div>
           </div>

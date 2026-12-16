@@ -1,4 +1,5 @@
 import FinanceAccess from "./Components/FinanceAccess";
+import RequireAuth from "./Components/RequireAuth";
 import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 const Invoices = lazy(() => import("./Pages/Invoices"));
@@ -67,6 +68,7 @@ import Login from "./Pages/Login.jsx";
 
 import TrainingManagement from "./Pages/TrainingManagement.jsx";
 import PracticeLab from "./Pages/PracticeLab.jsx";
+import AddUser from "./Pages/AddUser.jsx";
 
 
 
@@ -89,7 +91,8 @@ function App() {
       <Route path="/client/notifications" element={<ClientLayout><NotificationCenter /></ClientLayout>} />
       <Route path="/monitoring" element={<MainLayout><Monitoring /></MainLayout>} />
       <Route path="/employee-activity" element={<EmployeeLayout><Monitoring employee /></EmployeeLayout>} />
-      <Route path="/training/*" element={<TrainingManagement />} />
+      <Route path="/training/*" element={<RequireAuth allowedRoles={["trainer", "admin", "superadmin"]}><TrainingManagement /></RequireAuth>} />
+      <Route path="/users/add" element={<MainLayout><AddUser /></MainLayout>} />
       <Route path="/student/practice-lab" element={<EmployeeLayout><PracticeLab /></EmployeeLayout>} />
 
       <Route path="/employee-work-log" element={<EmployeeLayout><EmployeeWorkLog /></EmployeeLayout>} />
@@ -283,9 +286,9 @@ function App() {
      <Route
        path="/etl"
        element={
-        
+         <RequireAuth allowedRoles={["admin", "superadmin"]}>
            <ETL />
-         
+         </RequireAuth>
        }
      />
 

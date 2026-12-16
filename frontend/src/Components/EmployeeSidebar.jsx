@@ -25,7 +25,7 @@ import { logout } from "../utils/auth";
 
 const EmployeeSidebar = ({ children }) => {
 
-  const [collapsed, setCollapsed] = useState(() => window.innerWidth <= 700);
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth <= 768);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
@@ -57,6 +57,13 @@ const EmployeeSidebar = ({ children }) => {
 
   return (
     <div className={`nav-shell flex ${collapsed ? "nav-collapsed" : "nav-expanded"}`}>
+      {!collapsed && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setCollapsed(true)}
+          aria-hidden="true"
+        />
+      )}
 
       {/* ================= SIDEBAR ================= */}
 
@@ -240,9 +247,20 @@ const EmployeeSidebar = ({ children }) => {
             <FiSettings /> Settings
           </NavLink>
 
-        </div>
+          <NavLink
+            to="/employee-help-desk"
+            className={({ isActive }) =>
+              `${linkClass} ${
+                isActive
+                  ? activeClass
+                  : "hover:bg-gray-100 dark:hover:bg-gray-800"
+              }`
+            }
+          >
+            <FiHelpCircle /> Help & support
+          </NavLink>
 
-        <NavLink to="/employee-help-desk" className={linkClass}><FiHelpCircle /> Help & support</NavLink>
+        </div>
 
         {/* Logout */}
 
@@ -292,20 +310,20 @@ const EmployeeSidebar = ({ children }) => {
 
             {/* Theme Toggle */}
 
-            <div className="flex items-center gap-2 text-gray-700 dark:text-white">
+            <div className="nav-theme-toggle flex items-center gap-2 text-gray-700 dark:text-white">
               {theme === "dark" ? <FiMoon /> : <FiSun />}
-            </div>
 
-            <button
-              onClick={toggleTheme}
-              className="w-10 h-5 flex items-center bg-gray-300 dark:bg-blue-600 rounded-full p-1 transition-all"
-            >
-              <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform duration-300 ${
-                  theme === "dark" ? "translate-x-5" : ""
-                }`}
-              />
-            </button>
+              <button
+                onClick={toggleTheme}
+                className="w-10 h-5 flex items-center bg-gray-300 dark:bg-blue-600 rounded-full p-1 transition-all"
+              >
+                <div
+                  className={`bg-white w-4 h-4 rounded-full shadow-md transform duration-300 ${
+                    theme === "dark" ? "translate-x-5" : ""
+                  }`}
+                />
+              </button>
+            </div>
 
             <FiBell 
               onClick={() => navigate("/employee-notifications")}

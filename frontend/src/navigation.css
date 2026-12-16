@@ -6,18 +6,45 @@
   --nav-ink: #262724;
   --nav-muted: #737570;
   --nav-hover: #d8d8d6;
+  --nav-border: #d7d7d4;
+  --nav-surface: #f4f4f2;
+  --nav-surface-border: #ffffffb3;
+  --nav-active-bg: #ffffff;
+  --nav-active-ink: #20211e;
+  --nav-input-bg: #eeeeec;
+  --nav-input-border: #d8d9d4;
+  --nav-btn-bg: #f6f6f4;
+  --nav-btn-border: #d2d3cd;
   min-height: 100vh;
   background: var(--nav-chrome);
 }
-.nav-shell .nav-rail,
-.dark .nav-shell .nav-rail {
+
+.dark .nav-shell,
+.nav-shell.client-theme {
+  --nav-chrome: #0b1220;
+  --nav-ink: #e5eefb;
+  --nav-muted: #94a3b8;
+  --nav-hover: #172235;
+  --nav-border: #243244;
+  --nav-surface: #111827;
+  --nav-surface-border: #243244;
+  --nav-active-bg: #18a8e6;
+  --nav-active-ink: #ffffff;
+  --nav-input-bg: #111827;
+  --nav-input-border: #243244;
+  --nav-btn-bg: #172235;
+  --nav-btn-border: #243244;
+}
+
+.nav-shell .nav-rail {
   width: var(--nav-rail-width);
-  z-index: 30;
+  z-index: 40;
   background: var(--nav-chrome);
   color: var(--nav-ink);
-  border-right: 1px solid #d7d7d4;
-  transition: width 180ms ease;
+  border-right: 1px solid var(--nav-border);
+  transition: width 180ms ease, background-color 180ms ease, color 180ms ease;
 }
+
 .nav-shell .nav-brand {
   display: flex;
   align-items: center;
@@ -28,12 +55,15 @@
   background: transparent;
   flex-shrink: 0;
 }
-.nav-brand-logo { width: 32px; height: 32px; object-fit: contain; }
+
+.nav-brand-logo { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
 .nav-brand-copy { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
 .nav-brand-copy strong { font-size: 15px; font-weight: 600; letter-spacing: -.025em; }
 .nav-brand-copy span { font-size: 11px; color: var(--nav-muted); }
+
 .nav-shell .nav-menu { padding: 14px 14px 20px; }
 .nav-shell .nav-menu > * + * { margin-top: 5px; }
+
 .nav-shell .nav-rail a:not(.nav-brand),
 .nav-shell .nav-rail button {
   min-height: 36px;
@@ -45,19 +75,31 @@
   font-size: 13px;
   line-height: 20px;
   font-weight: 450;
-  transition: background 140ms ease, box-shadow 140ms ease;
+  transition: background 140ms ease, box-shadow 140ms ease, color 140ms ease;
 }
+
 .nav-shell .nav-rail svg { flex-shrink: 0; width: 17px; height: 17px; stroke-width: 1.7; }
+
 .nav-shell .nav-rail a:not(.nav-brand):hover,
 .nav-shell .nav-rail button:hover,
-.nav-shell .nav-rail button[aria-expanded="true"] { background: var(--nav-hover); }
+.nav-shell .nav-rail button[aria-expanded="true"] {
+  background: var(--nav-hover);
+}
+
 .nav-shell .nav-rail a:not(.nav-brand)[aria-current="page"] {
-  background: #fff;
-  color: #20211e;
+  background: var(--nav-active-bg);
+  color: var(--nav-active-ink);
   box-shadow: 0 1px 3px #2525210a;
 }
-.nav-shell .nav-submenu { margin: 6px 0 10px 19px; padding-left: 12px; border-left: 1px solid #c9cbc5; }
+
+.nav-shell .nav-submenu {
+  margin: 6px 0 10px 19px;
+  padding-left: 12px;
+  border-left: 1px solid var(--nav-border);
+}
+
 .nav-shell .nav-submenu a { font-size: 12px; }
+
 .nav-shell .nav-rail button[aria-expanded] > span > svg {
   background: #b8d5b1;
   border-radius: 5px;
@@ -66,34 +108,44 @@
   height: 24px;
   color: #274c2c;
 }
-.nav-shell .nav-content,
-.dark .nav-shell .nav-content {
+
+.dark .nav-shell .nav-rail button[aria-expanded] > span > svg {
+  background: #1e293b;
+  color: #38bdf8;
+}
+
+.nav-shell .nav-content {
   min-width: 0;
   margin-left: var(--nav-rail-width);
   background: var(--nav-chrome);
-  transition: margin-left 180ms ease;
+  transition: margin-left 180ms ease, background-color 180ms ease;
 }
-.nav-shell .nav-header,
-.dark .nav-shell .nav-header {
-  height: 76px;
+
+.nav-shell .nav-header {
+  min-height: 76px;
   padding: 0 26px;
   gap: 16px;
   background: var(--nav-chrome);
   color: var(--nav-ink);
   border: 0;
 }
+
 .nav-shell .nav-header input {
   width: min(240px, 28vw);
-  background: #eeeeec;
+  background: var(--nav-input-bg);
   color: var(--nav-ink);
-  border: 1px solid #d8d9d4;
+  border: 1px solid var(--nav-input-border);
   border-radius: 9px;
   font-size: 13px;
 }
-.nav-shell .nav-header input::placeholder { color: #898b84; }
+
+.nav-shell .nav-header input::placeholder { color: var(--nav-muted); }
+
 .nav-shell .nav-header svg,
 .nav-shell .nav-header span { color: var(--nav-ink); }
+
 .nav-shell .nav-actions { gap: 17px; }
+
 .nav-shell .nav-icon-button {
   display: inline-flex;
   align-items: center;
@@ -104,28 +156,34 @@
   border-radius: 8px;
   color: var(--nav-ink);
 }
+
 .nav-shell .nav-icon-button:hover { background: var(--nav-hover); }
+
 .nav-shell .nav-logout {
   color: var(--nav-ink);
-  background: #f6f6f4;
-  border: 1px solid #d2d3cd;
+  background: var(--nav-btn-bg);
+  border: 1px solid var(--nav-btn-border);
   font-size: 12px;
   border-radius: 8px;
 }
+
 .nav-shell .nav-page,
 .nav-shell .nav-client-page {
   min-height: calc(100vh - 76px);
-  background: #f4f4f2;
-  border: 1px solid #ffffffb3;
+  background: var(--nav-surface);
+  border: 1px solid var(--nav-surface-border);
   border-bottom: 0;
   border-right: 0;
   border-top-left-radius: 28px;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
-.dark .nav-shell .nav-page { background: #171c24; border-color: #ffffff14; }
-.nav-shell .nav-rail > div:last-child { border-color: #d3d4ce; }
+
+.nav-shell .nav-rail > div:last-child { border-color: var(--nav-border); }
+
 .nav-shell a:focus-visible,
 .nav-shell button:focus-visible,
 .nav-shell input:focus-visible { outline: 2px solid #6a9eae; outline-offset: 3px; }
+
 .nav-collapsed { --nav-rail-width: 76px; }
 .nav-collapsed .nav-brand { padding: 22px; }
 .nav-collapsed .nav-brand-copy,
@@ -135,28 +193,41 @@
 .nav-collapsed .nav-rail button > span { font-size: 0; gap: 0; justify-content: center; }
 .nav-collapsed .nav-rail button > svg:last-child { display: none; }
 .nav-collapsed .nav-rail button > svg:first-child { display: block; }
+
 @media (max-width: 1000px) {
-  .nav-shell .nav-header { padding: 0 18px; }
+  .nav-shell .nav-header { padding: 0 16px; }
   .nav-shell .nav-actions { gap: 10px; }
   .nav-shell .nav-actions > div:last-child span { display: none; }
 }
-@media (max-width: 700px) {
+
+@media (max-width: 768px) {
+  .nav-shell .nav-content { margin-left: 76px; }
+  .nav-shell.nav-expanded .nav-rail {
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.25);
+  }
   .nav-shell:not(.nav-expanded) { --nav-rail-width: 76px; }
   .nav-shell:not(.nav-expanded) .nav-brand { padding: 22px; }
-  .nav-shell:not(.nav-expanded) .nav-brand-copy { display: none; }
+  .nav-shell:not(.nav-expanded) .nav-brand-copy,
+  .nav-shell:not(.nav-expanded) .nav-submenu { display: none; }
   .nav-shell:not(.nav-expanded) .nav-rail a:not(.nav-brand),
   .nav-shell:not(.nav-expanded) .nav-rail button,
   .nav-shell:not(.nav-expanded) .nav-rail button > span { font-size: 0; gap: 0; justify-content: center; }
-  .nav-shell:not(.nav-expanded) .nav-rail a > span { display: none; }
-  .nav-shell:not(.nav-expanded) .nav-rail button[aria-expanded] > svg { display: none; }
-  .nav-shell:not(.nav-expanded) .nav-submenu { margin-left: 0; padding-left: 0; border: 0; }
-  .nav-shell:not(.nav-expanded) .nav-submenu a { font-size: 10px; padding: 6px 2px; text-align: center; }
-  .nav-shell .nav-header input { width: 110px; }
+  .nav-shell:not(.nav-expanded) .nav-rail button > svg:last-child { display: none; }
+  .nav-shell:not(.nav-expanded) .nav-rail button > svg:first-child { display: block; }
+  .nav-shell .nav-header { padding: 0 12px; gap: 8px; }
+  .nav-shell .nav-header input { width: 120px; }
+  .nav-shell .nav-actions { gap: 8px; }
   .nav-shell .nav-actions > svg,
-  .nav-shell .nav-actions > img,
-  .nav-shell .nav-theme-toggle { display: none; }
-  .nav-shell .nav-page { padding: 14px; border-top-left-radius: 20px; }
+  .nav-shell .nav-actions > div:last-child { display: none; }
+  .nav-shell .nav-page,
+  .nav-shell .nav-client-page { padding: 14px; border-top-left-radius: 20px; }
 }
+
+@media (max-width: 480px) {
+  .nav-shell .nav-header input { display: none; }
+  .nav-shell .nav-header .relative { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nav-shell .nav-rail,
   .nav-shell .nav-content,
@@ -165,3 +236,4 @@
 }
 
 .nav-shell .nav-header button[class~="w-10"] { background: #b8c9b0; }
+.dark .nav-shell .nav-header button[class~="w-10"] { background: #18a8e6; }

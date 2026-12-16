@@ -238,7 +238,7 @@ const [tasks, setTasks] = useState([
   className="col-span-12 md:col-span-6"
   title="Hour Buckets"
 >
-  <div className="grid grid-cols-2 gap-3">
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
     {tasks.map((task) => (
       <div
         key={task.id}
@@ -327,7 +327,7 @@ const [tasks, setTasks] = useState([
             );
           })}
         </Panel>
-        <Panel className="col-span-6" title="Notifications">
+        <Panel className="col-span-12 lg:col-span-6" title="Notifications">
           {dashboardData.notifications.map((n) => (
             <div
               key={n}

@@ -27,7 +27,7 @@ import {
   FiSun,
 } from "react-icons/fi";
 import PracticeLab from "./PracticeLab";
-import { logout } from "../utils/auth";
+import { getAuthUser, logout } from "../utils/auth";
 
 const catalog = {
   Courses: [
@@ -231,7 +231,7 @@ function Stat({ label, value, note, Icon, accent }) {
     </div>
   );
 }
-function Dashboard() {
+function Dashboard({ userName }) {
   return (
     <>
       <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#243244] dark:bg-[#111827]">
@@ -242,7 +242,7 @@ function Dashboard() {
               Trainer command center
             </div>
             <h1 className="mt-4 text-3xl font-bold text-slate-950 dark:text-white">
-              Good afternoon, Thomas
+              Good afternoon, {userName}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
               Track live classes, learner progress, assignments, and reviews
@@ -568,6 +568,8 @@ export default function TrainingManagement() {
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const authUser = getAuthUser();
+  const displayName = authUser?.name || authUser?.username || "Trainer";
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -584,7 +586,7 @@ export default function TrainingManagement() {
 
   return (
     <div className="min-h-screen bg-gray-100 text-gray-700 dark:bg-[#0b1220] dark:text-slate-300">
-      <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6 dark:border-[#243244] dark:bg-[#0b1220]">
+      <header className="flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 dark:border-[#243244] dark:bg-[#0b1220]">
         <div className="relative">
           <FiSearch className="absolute left-3 top-2.5 text-gray-400" />
           <input
@@ -592,11 +594,11 @@ export default function TrainingManagement() {
             placeholder="Search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            className="w-64 rounded-lg bg-gray-100 py-2 pl-10 pr-4 text-gray-700 outline-none dark:border dark:border-[#243244] dark:bg-[#0b1220] dark:text-white"
+            className="w-32 sm:w-64 rounded-lg bg-gray-100 py-2 pl-10 pr-4 text-gray-700 outline-none dark:border dark:border-[#243244] dark:bg-[#111827] dark:text-white"
           />
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           <div className="flex items-center gap-3 text-gray-700 dark:text-white">
             {theme === "dark" ? <FiMoon /> : <FiSun />}
             <button
@@ -636,8 +638,8 @@ export default function TrainingManagement() {
               alt="Profile"
               className="h-8 w-8 rounded-full"
             />
-            <span className="text-sm font-medium text-gray-700 dark:text-white">
-              Thomas Fleming
+            <span className="hidden sm:inline text-sm font-medium text-gray-700 dark:text-white">
+              {displayName}
             </span>
           </div>
         </div>
@@ -679,7 +681,7 @@ export default function TrainingManagement() {
             <select
               value={page}
               onChange={(e) => setPage(e.target.value)}
-              className="rounded-lg border bg-white p-2 text-sm dark:bg-slate-900 dark:text-white"
+              className="rounded-lg border border-slate-200 bg-white p-2 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             >
               {nav.map((x) => (
                 <option key={x}>{x}</option>
@@ -687,7 +689,7 @@ export default function TrainingManagement() {
             </select>
           </div>
           {page === "Dashboard" ? (
-            <Dashboard />
+            <Dashboard userName={displayName} />
           ) : page === "Practice Lab" ? (
             <PracticeLab />
           ) : (
